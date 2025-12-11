@@ -1,15 +1,35 @@
+# =============== Core API ===============
 fastapi==0.116.1
 uvicorn==0.35.0
 python-multipart==0.0.20
-opencv-python==4.12.0.88
-numpy==2.2.6
-pillow==11.3.0
-deepface==0.0.95
-tensorflow==2.20.0
-firebase_admin==7.1.0
 python-dotenv==1.1.1
 websockets==15.0.1
+
+# =============== AI / ML ===============
+numpy==1.26.4
+opencv-python==4.12.0.88
+pillow==11.3.0
+tensorflow-macos==2.14.0
+tensorflow-metal==1.1.0
+keras==2.14.0
+tensorboard==2.14.1
+ml-dtypes==0.2.0
+protobuf==4.25.8
+tf_keras==2.15.0
+deepface==0.0.95
+retina-face==0.0.17
+mtcnn==1.0.0
+fire==0.7.1
+flask==3.1.2
+flask-cors==6.0.1
+tqdm==4.67.1
+pandas==2.3.3
+gdown==5.2.0
+
+# =============== Firebase / Supabase / Google ===============
+firebase_admin==7.1.0
 supabase==2.18.1
 google-genai==1.32.0
+
+# =============== Audio / Misc ===============
 pydub==0.25.1
-tf-keras==2.19.0

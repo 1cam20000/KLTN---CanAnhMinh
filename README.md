@@ -55,9 +55,15 @@ smart-door-system
 
    - Navigate to the `backend` directory.
    - Install dependencies:
+
      ```
+     mac: python3.11 -m venv venv
+          source .venv-arm/bin/activate
+
+
      pip install -r requirements.txt
      ```
+
    - Configure environment variables by copying `.env.example` to `.env` and filling in the required values.
    - Run the FastAPI application:
      ```
