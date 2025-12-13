@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import Webcam from "react-webcam";
 
 interface AddFaceDialogProps {
-  onCapture: (name: string, variationType: string) => Promise<void>;
+  onCapture: (name: string, variationType: string, imageBase64: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -38,6 +38,8 @@ export function AddFaceDialog({ onCapture, isLoading }: AddFaceDialogProps) {
   const [nameError, setNameError] = useState("");
 
   const { faces, fetchFaces } = useFaceManagement();
+  const webcamRef = useRef<Webcam>(null);
+  const [cameraReady, setCameraReady] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -84,12 +86,16 @@ export function AddFaceDialog({ onCapture, isLoading }: AddFaceDialogProps) {
   };
 
   const handleSubmit = async () => {
-    if (!validateName(name)) {
+    if (!validateName(name)) return;
+
+    const imageBase64 = webcamRef.current?.getScreenshot();
+    if (!imageBase64) {
+      alert("Không thể chụp ảnh! Vui lòng kiểm tra camera.");
       return;
     }
 
     try {
-      await onCapture(name.trim(), variationType);
+      await onCapture(name.trim(), variationType, imageBase64);
       setOpen(false);
       setName("");
       setVariationType("default");
@@ -134,7 +140,16 @@ export function AddFaceDialog({ onCapture, isLoading }: AddFaceDialogProps) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 flex flex-col items-center justify-center">
             <div className="relative aspect-video bg-gray-900 rounded-lg overflow-hidden">
-              <Webcam audio={false} width={1920} height={1080} className="w-full h-full" style={{ transform: "scaleX(-1)" }}/>
+              <Webcam
+                ref={webcamRef}
+                audio={false}
+                width={1920}
+                height={1080}
+                screenshotFormat="image/jpeg"
+                className="w-full h-full"
+                style={{ transform: "scaleX(-1)" }}
+                onUserMedia={() => setCameraReady(true)}
+              />
             </div>
           </div>
 
@@ -273,7 +288,7 @@ export function AddFaceDialog({ onCapture, isLoading }: AddFaceDialogProps) {
             <div className="flex gap-2">
               <Button
                 onClick={handleSubmit}
-                disabled={isLoading || !name.trim() || !!nameError}
+                disabled={isLoading || !name.trim() || !!nameError || !cameraReady}
                 className="flex-1"
               >
                 <Camera className="h-4 w-4 mr-2" />
