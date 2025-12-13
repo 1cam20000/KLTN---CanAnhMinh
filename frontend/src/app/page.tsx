@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { apiService } from "@/services/api";
-import { useFaceManagement } from "@/hooks/useFaceManagement";
+import { useFaceManagement } from '@/hooks/useFaceManagement';
 import {
   DetectedFace,
   DoorStatus,
@@ -103,12 +103,12 @@ function SmartDoorSystemContent(): JSX.Element | null {
   const [capturedVariations, setCapturedVariations] = useState<string[]>([]);
   const [personNameForVariations, setPersonNameForVariations] =
     useState<string>("");
-
-  const { isLoading, addFaceVariation, faces, fetchFaces } =
-    useFaceManagement();
-
   const detectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const autoRecognitionIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+
+  // Lấy đủ các hàm/biến từ hook quản lý khuôn mặt
+  const { isLoading, addFaceVariation, faces, fetchFaces } = useFaceManagement();
 
   // Load faces khi component mount
   useEffect(() => {
@@ -538,45 +538,28 @@ function SmartDoorSystemContent(): JSX.Element | null {
   // Xử lý thêm khuôn mặt với variation
   const handleAddFaceVariation = async (
     name: string,
-    variationType: string
-  ): Promise<void> => {
-    const imageBase64 = captureImage();
-    if (!imageBase64) {
-      alert("Không thể chụp ảnh! Vui lòng kiểm tra camera.");
-      return;
-    }
+    variationType: string,
+    imageBase64: string
+  ) => {
+    // Gọi API chuẩn thay vì /api/face/register
+    const success = await addFaceVariation(name, imageBase64, variationType);
+    if (!success) return;
 
-    try {
-      const success = await addFaceVariation(name, imageBase64, variationType);
-      if (success) {
-        // Kiểm tra nếu là người mới và variation là default
-        const isNewPerson = !faces.some((face) => face.name === name);
-        const isDefaultVariation = variationType === "default";
+    const isNewPerson = !faces.some((face) => face.name === name);
+    const isDefaultVariation = variationType === 'default';
 
-        if (isNewPerson && isDefaultVariation) {
-          // Hỏi có muốn chụp tất cả variations không
-          const shouldCaptureAll = confirm(
-            `✅ Đã thêm "${name}" thành công!\n\n` +
-              `🎯 Để tăng độ chính xác nhận diện, hệ thống khuyến khích chụp thêm ${
-                VARIATION_TYPES.length - 1
-              } variations khác.\n\n` +
-              `Bạn có muốn tiếp tục chụp tất cả variations ngay bây giờ không?\n\n` +
-              `(Bạn có thể bỏ qua và thêm sau)`
-          );
-
-          if (shouldCaptureAll) {
-            startMultiVariationCapture(name);
-            return;
-          }
-        }
-
-        alert(`✅ Đã thêm variation "${variationType}" cho ${name}!`);
-        await fetchFaces();
+    if (isNewPerson && isDefaultVariation) {
+      const shouldCaptureAll = confirm(
+        `✅ Đã thêm "${name}" thành công!\n\nBạn có muốn chụp tất cả variations đề xuất không?`
+      );
+      if (shouldCaptureAll) {
+        startMultiVariationCapture(name);
+        return;
       }
-    } catch (error) {
-      console.error("Add variation error:", error);
-      alert("❌ Lỗi khi thêm variation: " + (error as Error).message);
     }
+
+    alert(`✅ Đã thêm variation "${variationType}" cho ${name}!`);
+    await fetchFaces();
   };
 
   // Cleanup khi component unmount
